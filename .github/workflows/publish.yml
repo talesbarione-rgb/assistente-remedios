@@ -1,0 +1,51 @@
+name: Publicar imagens
+
+on:
+  push:
+    branches: [main, tarefa-2-espera]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+# Uma publicação por vez, na ordem dos envios: a última sempre vira a "latest".
+concurrency:
+  group: publicar-imagens
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: ghcr.io/talesbarione-rgb/bemlembrado:app-latest,ghcr.io/talesbarione-rgb/bemlembrado:app-${{ github.sha }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/images/pb.Dockerfile
+          push: true
+          tags: ghcr.io/talesbarione-rgb/bemlembrado:pb-latest,ghcr.io/talesbarione-rgb/bemlembrado:pb-${{ github.sha }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/images/web.Dockerfile
+          push: true
+          tags: ghcr.io/talesbarione-rgb/bemlembrado:web-latest,ghcr.io/talesbarione-rgb/bemlembrado:web-${{ github.sha }}

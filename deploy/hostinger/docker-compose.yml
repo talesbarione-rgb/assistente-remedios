@@ -1,0 +1,60 @@
+# Produção no VPS (Gerenciador Docker da Hostinger). As imagens são montadas pelo
+# GitHub Actions (.github/workflows/publish.yml) e publicadas no ghcr.io.
+name: bemlembrado
+services:
+  pocketbase:
+    image: ghcr.io/talesbarione-rgb/bemlembrado:pb-latest
+    restart: unless-stopped
+    environment:
+      PB_SERVICE_EMAIL: app@servico.local
+    volumes:
+      - pb_data:/pb/pb_data
+      - secrets:/secrets
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8090/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  app:
+    image: ghcr.io/talesbarione-rgb/bemlembrado:app-latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: 0.0.0.0
+      PB_URL: http://pocketbase:8090
+      PB_SERVICE_EMAIL: app@servico.local
+      PB_SERVICE_PASSWORD_FILE: /secrets/pb_service_password
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  caddy:
+    image: ghcr.io/talesbarione-rgb/bemlembrado:web-latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: obemlembrado.com.br
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  pb_data:
+  secrets:
+  caddy_data:
+  caddy_config:

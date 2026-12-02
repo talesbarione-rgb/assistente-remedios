@@ -1,7 +1,7 @@
 /// <reference path="../pb_data/types.d.ts" />
 
 // Lista de espera da página de pré-lançamento.
-// Sem regras públicas: só o serviço (superusuário) grava e lê.
+// Só a conta de serviço do app grava; ninguém lê pela API, exceto administradores.
 migrate(
   (app) => {
     const collection = new Collection({
@@ -9,7 +9,7 @@ migrate(
       name: 'waitlist',
       listRule: null,
       viewRule: null,
-      createRule: null,
+      createRule: '@request.auth.collectionName = "services"',
       updateRule: null,
       deleteRule: null,
       fields: [

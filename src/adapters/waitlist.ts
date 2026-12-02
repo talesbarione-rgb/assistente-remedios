@@ -36,19 +36,20 @@ type PbOptions = {
   now?: () => number
 }
 
-// O token de superusuário do PocketBase dura 24 horas; renovamos bem antes.
+// Renovamos o login da conta de serviço bem antes de o token vencer.
 const TOKEN_MAX_AGE_MS = 12 * 3600_000
 const TIMEOUT_MS = 5000
 
-// Grava como superusuário do serviço: a coleção não aceita escrita pública,
-// para ninguém pular a validação e o consentimento chamando o PocketBase direto.
+// Grava com a conta de serviço (coleção `services`): a lista de espera não aceita
+// escrita pública, para ninguém pular a validação e o consentimento chamando o
+// PocketBase direto, e a conta de serviço não é administradora.
 export function pbWaitlist({ url, email, password, fetchFn = fetch, now = Date.now }: PbOptions): Waitlist {
   const base = url.replace(/\/$/, '')
   let token: string | undefined
   let tokenAt = 0
 
   async function auth(): Promise<string> {
-    const res = await fetchFn(`${base}/api/collections/_superusers/auth-with-password`, {
+    const res = await fetchFn(`${base}/api/collections/services/auth-with-password`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ identity: email, password }),
@@ -69,14 +70,17 @@ export function pbWaitlist({ url, email, password, fetchFn = fetch, now = Date.n
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (res.ok) return 'created'
-    // Token inválido ou vencido: o PocketBase trata como visitante e responde 403 (às vezes 401).
-    if ((res.status === 401 || res.status === 403) && retry) {
+    const body =
+      res.status === 400
+        ? ((await res.json().catch(() => ({}))) as { data?: Record<string, { code?: string }> })
+        : {}
+    if (body.data?.email?.code === 'validation_not_unique') return 'exists'
+    // Token inválido ou vencido: o PocketBase trata como visitante. Com a regra de criação
+    // da coleção, isso vem como 400 sem erro de campo (ou 401/403). Refaz o login uma vez.
+    const semErroDeCampo = res.status === 400 && Object.keys(body.data ?? {}).length === 0
+    if ((res.status === 401 || res.status === 403 || semErroDeCampo) && retry) {
       token = undefined
       return createRecord(entry, false)
-    }
-    if (res.status === 400) {
-      const body = (await res.json().catch(() => ({}))) as { data?: { email?: { code?: string } } }
-      if (body.data?.email?.code === 'validation_not_unique') return 'exists'
     }
     throw new Error(`PocketBase: falha ao gravar inscrição (${res.status})`)
   }

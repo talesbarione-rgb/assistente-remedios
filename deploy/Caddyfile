@@ -1,7 +1,4 @@
-# Variáveis vêm do .env (DOMINIO, ACME_EMAIL, PB_PANEL_USER, PB_PANEL_HASH). O Caddy emite o HTTPS sozinho.
-{
-	email {$ACME_EMAIL}
-}
+# DOMINIO vem do ambiente do container (ex.: obemlembrado.com.br). O Caddy emite o HTTPS sozinho.
 
 {$DOMINIO} {
 	encode zstd gzip
@@ -28,13 +25,13 @@
 	}
 }
 
-# Painel do PocketBase: senha extra na frente (hash gerado com `caddy hash-password`),
-# além do login do próprio PocketBase, que tem limite de tentativas.
+www.{$DOMINIO} {
+	redir https://{$DOMINIO}{uri} permanent
+}
+
+# Painel do PocketBase: login próprio do administrador, com limite de tentativas.
 pb.{$DOMINIO} {
 	encode zstd gzip
 	header -Server
-	basic_auth {
-		{$PB_PANEL_USER} {$PB_PANEL_HASH}
-	}
 	reverse_proxy pocketbase:8090
 }

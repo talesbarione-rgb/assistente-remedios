@@ -1,0 +1,40 @@
+# Variáveis vêm do .env (DOMINIO, ACME_EMAIL, PB_PANEL_USER, PB_PANEL_HASH). O Caddy emite o HTTPS sozinho.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		-Server
+	}
+
+	@api path /api/* /webhooks/* /ativar/* /ligar/* /health
+	handle @api {
+		reverse_proxy app:3000
+	}
+
+	handle {
+		root * /srv/site
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+}
+
+# Painel do PocketBase: senha extra na frente (hash gerado com `caddy hash-password`),
+# além do login do próprio PocketBase, que tem limite de tentativas.
+pb.{$DOMINIO} {
+	encode zstd gzip
+	header -Server
+	basic_auth {
+		{$PB_PANEL_USER} {$PB_PANEL_HASH}
+	}
+	reverse_proxy pocketbase:8090
+}

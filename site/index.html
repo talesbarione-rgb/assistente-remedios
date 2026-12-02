@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{MARCA}} · lembrete de remédio pelo WhatsApp</title>
+<meta name="description" content="Lembretes de remédio pelo WhatsApp para seu pai ou sua mãe, com aviso para a família quando algo foge do normal.">
+<style>
+  :root { --verde:#1f6b4f; --verde-claro:#e7f2ec; --tinta:#1d2421; --cinza:#5b6661; --papel:#fbfaf7; --bolha:#ffffff; --bolha-eu:#dcf3e3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--tinta); background:var(--papel); font-size:19px; line-height:1.5; }
+  main { max-width:1040px; margin:0 auto; padding:28px 20px 48px; display:grid; gap:40px; }
+  @media (min-width:880px) { main { grid-template-columns: 1.1fr 0.9fr; align-items:start; padding-top:56px; } }
+  .marca { font-weight:700; color:var(--verde); letter-spacing:.01em; font-size:20px; margin:0 0 20px; }
+  h1 { font-size:clamp(30px,4.4vw,44px); line-height:1.15; margin:0 0 18px; }
+  .linhas { list-style:none; padding:0; margin:0 0 28px; display:grid; gap:10px; }
+  .linhas li { padding-left:30px; position:relative; }
+  .linhas li::before { content:""; position:absolute; left:4px; top:.55em; width:12px; height:12px; border-radius:50%; background:var(--verde); }
+  form { background:#fff; border:1px solid #e3e6e1; border-radius:16px; padding:24px; display:grid; gap:16px; }
+  label.campo { display:grid; gap:6px; font-weight:600; font-size:17px; }
+  label.campo span.opc { font-weight:400; color:var(--cinza); }
+  input[type=text], input[type=email], input[type=tel] { font:inherit; padding:13px 14px; border:1.5px solid #c9cfc9; border-radius:10px; background:#fff; }
+  input:focus { outline:3px solid #9fd0b6; border-color:var(--verde); }
+  .aceite { display:flex; gap:12px; align-items:flex-start; font-size:17px; }
+  .aceite input { width:24px; height:24px; margin-top:2px; flex:none; accent-color:var(--verde); }
+  button { font:inherit; font-weight:700; padding:15px; border:0; border-radius:12px; background:var(--verde); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:default; }
+  .erro { color:#a3352b; font-size:17px; min-height:1em; margin:0; }
+  .escondido { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .telefone { background:#e9e4dc; border-radius:28px; padding:18px 14px 22px; max-width:380px; margin:0 auto; box-shadow:0 10px 30px rgba(0,0,0,.08); }
+  .topo { display:flex; align-items:center; gap:10px; padding:4px 6px 14px; border-bottom:1px solid #d6d0c6; margin-bottom:14px; }
+  .avatar { width:36px; height:36px; border-radius:50%; background:var(--verde); color:#fff; display:grid; place-items:center; font-weight:700; }
+  .topo b { font-size:16px; } .topo small { display:block; color:var(--cinza); font-size:13px; }
+  .msg { background:var(--bolha); border-radius:12px; padding:10px 12px; margin:0 40px 10px 0; font-size:16px; box-shadow:0 1px 1px rgba(0,0,0,.06); }
+  .msg.eu { background:var(--bolha-eu); margin:0 0 10px 60px; }
+  .msg .hora { display:block; text-align:right; font-size:12px; color:var(--cinza); }
+  .botoes { display:grid; gap:6px; margin:-4px 40px 10px 0; }
+  .botoes span { background:#fff; border-radius:10px; text-align:center; padding:8px; color:#1a7fb8; font-size:15px; font-weight:600; }
+  .demo { text-align:center; color:var(--cinza); font-size:14px; margin:12px 0 0; }
+  footer { max-width:1040px; margin:0 auto; padding:0 20px 32px; color:var(--cinza); font-size:15px; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <p class="marca">{{MARCA}}</p>
+    <h1>O remédio na hora certa, e a família tranquila.</h1>
+    <ul class="linhas">
+      <li>Seu pai ou sua mãe recebe o lembrete no WhatsApp, por texto e por áudio, e responde com um toque.</li>
+      <li>Se ninguém responder, a família recebe um aviso para ligar.</li>
+      <li>Também ajuda a reconhecer mensagens de golpe. Sem aplicativo novo para instalar.</li>
+    </ul>
+
+    <form id="form" novalidate>
+      <strong>Entre na lista e saiba primeiro quando abrir.</strong>
+      <label class="campo">Seu nome
+        <input type="text" name="name" autocomplete="name" required maxlength="120">
+      </label>
+      <label class="campo">Seu e-mail
+        <input type="email" name="email" autocomplete="email" required maxlength="254">
+      </label>
+      <label class="campo"><span>Seu WhatsApp <span class="opc">(opcional)</span></span>
+        <input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" maxlength="20">
+      </label>
+      <label class="escondido" aria-hidden="true">Não preencha
+        <input type="text" name="website" tabindex="-1" autocomplete="off">
+      </label>
+      <label class="aceite">
+        <input type="checkbox" name="consent" required>
+        <span>Concordo em receber contato sobre o lançamento. Meus dados não serão compartilhados.</span>
+      </label>
+      <p class="erro" id="erro" role="alert"></p>
+      <button type="submit" id="enviar">Quero entrar na lista</button>
+    </form>
+    <noscript><p class="erro">Para se inscrever, ative o JavaScript do navegador.</p></noscript>
+  </section>
+
+  <aside aria-label="Exemplo de conversa (demonstração)">
+    <div class="telefone">
+      <div class="topo"><div class="avatar" aria-hidden="true">✓</div><div><b>{{MARCA}}</b><small>conta comercial</small></div></div>
+      <div class="msg">Bom dia, Dona Lúcia. Está na hora do remédio: Losartana 50 mg. Me avise quando tomar.<span class="hora">08:00</span></div>
+      <div class="botoes"><span>Tomei</span><span>Lembrar em 15 min</span></div>
+      <div class="msg eu">Tomei<span class="hora">08:04</span></div>
+      <div class="msg">Anotado. Obrigado, Dona Lúcia.<span class="hora">08:04</span></div>
+    </div>
+    <p class="demo">Demonstração com dados fictícios.</p>
+  </aside>
+</main>
+<footer>
+  <p>{{MARCA}} não substitui o médico nem é serviço de emergência. Em caso de urgência, ligue 192.</p>
+  <p>Privacidade: usamos seu nome, e-mail e WhatsApp só para avisar sobre o lançamento. Guardamos esses dados até o lançamento ou até você pedir para apagar, pelo e-mail {{CONTATO}}. Não vendemos nem compartilhamos com terceiros.</p>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('form');
+  var erro = document.getElementById('erro');
+  var botao = document.getElementById('enviar');
+  var source = new URLSearchParams(location.search).get('utm_source') || '';
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    erro.textContent = '';
+    var f = form.elements;
+    var dados = {
+      name: f.name.value.trim(),
+      email: f.email.value.trim(),
+      whatsapp: f.whatsapp.value.trim() || undefined,
+      consent: f.consent.checked,
+      source: source.slice(0, 100) || undefined,
+      website: f.website.value || undefined
+    };
+    if (!dados.name) { erro.textContent = 'Escreva seu nome.'; f.name.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) { erro.textContent = 'Confira seu e-mail.'; f.email.focus(); return; }
+    if (!dados.consent) { erro.textContent = 'Marque a caixa de concordância para continuar.'; f.consent.focus(); return; }
+
+    botao.disabled = true; botao.textContent = 'Enviando...';
+    fetch('/api/waitlist', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dados) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, b: b }; }); })
+      .then(function (res) {
+        if (res.ok) { location.href = '/obrigado'; return; }
+        erro.textContent = (res.b && res.b.error) || 'Não foi possível enviar. Tente de novo.';
+        botao.disabled = false; botao.textContent = 'Quero entrar na lista';
+      })
+      .catch(function () {
+        erro.textContent = 'Sem conexão agora. Tente de novo em instantes.';
+        botao.disabled = false; botao.textContent = 'Quero entrar na lista';
+      });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.git
+pb_data
+site_build
+.superpowers
+coverage

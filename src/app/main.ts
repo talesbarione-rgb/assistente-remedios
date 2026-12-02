@@ -1,9 +1,11 @@
 import { DateTime } from 'luxon'
 import { loadConfig, type Deps } from './deps.js'
 import { buildServer } from './server.js'
+import { pbWaitlist } from '../adapters/waitlist.js'
 
 const config = loadConfig()
-const deps: Deps = { clock: () => DateTime.now(), config }
+const waitlist = pbWaitlist({ url: config.PB_URL, email: config.PB_SERVICE_EMAIL, password: config.PB_SERVICE_PASSWORD })
+const deps: Deps = { clock: () => DateTime.now(), config, waitlist }
 const app = buildServer(deps)
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {

@@ -5,17 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inscrição recebida · {{MARCA}}</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#1d2421; background:#fbfaf7; font-size:19px; line-height:1.5; }
+  @font-face { font-family:"Figtree"; font-weight:400; font-display:swap; src:url("/fonts/figtree-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family:"Figtree"; font-weight:800; font-display:swap; src:url("/fonts/figtree-latin-800-normal.woff2") format("woff2"); }
+  body { margin:0; font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#1C3B5A; background:#F5F8FB; font-size:19px; line-height:1.5; }
   main { max-width:620px; margin:0 auto; padding:64px 20px; }
-  .marca { font-weight:700; color:#1f6b4f; font-size:20px; margin:0 0 20px; }
-  h1 { font-size:34px; line-height:1.2; margin:0 0 16px; }
-  a { color:#1f6b4f; font-weight:600; }
+  .marca { display:flex; align-items:center; gap:10px; font-weight:800; font-size:22px; margin:0 0 20px; }
+  .marca svg { width:36px; height:36px; flex:none; }
+  h1 { font-size:34px; line-height:1.2; margin:0 0 16px; font-weight:800; }
+  a { color:#2563A6; font-weight:700; }
 </style>
 </head>
 <body>
 <main>
-  <p class="marca">{{MARCA}}</p>
+  <p class="marca"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="58" cy="62" r="50" fill="#2563A6"></circle><path d="M34 63 L52 81 L83 46" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="98" cy="22" r="15" fill="#F2B441" stroke="#F5F8FB" stroke-width="5"></circle></svg><span>{{MARCA}}</span></p>
   <h1>Pronto, você está na lista.</h1>
   <p>Quando abrirmos, você recebe um aviso com os 7 dias grátis para experimentar com seu pai ou sua mãe.</p>
   <p>Se quiser, encaminhe esta página para um irmão ou uma irmã que também cuida.</p>

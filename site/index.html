@@ -5,37 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{MARCA}} · lembrete de remédio pelo WhatsApp</title>
 <meta name="description" content="Lembretes de remédio pelo WhatsApp para seu pai ou sua mãe, com aviso para a família quando algo foge do normal.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  :root { --verde:#1f6b4f; --verde-claro:#e7f2ec; --tinta:#1d2421; --cinza:#5b6661; --papel:#fbfaf7; --bolha:#ffffff; --bolha-eu:#dcf3e3; }
+  @font-face { font-family:"Figtree"; font-weight:400; font-display:swap; src:url("/fonts/figtree-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family:"Figtree"; font-weight:700; font-display:swap; src:url("/fonts/figtree-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family:"Figtree"; font-weight:800; font-display:swap; src:url("/fonts/figtree-latin-800-normal.woff2") format("woff2"); }
+  :root { --azul:#2563A6; --marinho:#1C3B5A; --sol:#F2B441; --cinza:#4F5D6B; --nevoa:#F5F8FB; --linha:#D5DEE8; --bolha:#ffffff; --bolha-eu:#DCE9F7; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--tinta); background:var(--papel); font-size:19px; line-height:1.5; }
+  body { margin:0; font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--marinho); background:var(--nevoa); font-size:19px; line-height:1.5; }
   main { max-width:1040px; margin:0 auto; padding:28px 20px 48px; display:grid; gap:40px; }
   @media (min-width:880px) { main { grid-template-columns: 1.1fr 0.9fr; align-items:start; padding-top:56px; } }
-  .marca { font-weight:700; color:var(--verde); letter-spacing:.01em; font-size:20px; margin:0 0 20px; }
-  h1 { font-size:clamp(30px,4.4vw,44px); line-height:1.15; margin:0 0 18px; }
+  .marca { display:flex; align-items:center; gap:10px; font-weight:800; color:var(--marinho); letter-spacing:-.01em; font-size:22px; margin:0 0 20px; }
+  .marca svg { width:36px; height:36px; flex:none; }
+  h1 { font-size:clamp(30px,4.4vw,44px); line-height:1.15; margin:0 0 18px; font-weight:800; letter-spacing:-.01em; }
   .linhas { list-style:none; padding:0; margin:0 0 28px; display:grid; gap:10px; }
   .linhas li { padding-left:30px; position:relative; }
-  .linhas li::before { content:""; position:absolute; left:4px; top:.55em; width:12px; height:12px; border-radius:50%; background:var(--verde); }
-  form { background:#fff; border:1px solid #e3e6e1; border-radius:16px; padding:24px; display:grid; gap:16px; }
-  label.campo { display:grid; gap:6px; font-weight:600; font-size:17px; }
+  .linhas li::before { content:""; position:absolute; left:4px; top:.55em; width:12px; height:12px; border-radius:50%; background:var(--sol); }
+  form { background:#fff; border:1px solid var(--linha); border-radius:16px; padding:24px; display:grid; gap:16px; }
+  label.campo { display:grid; gap:6px; font-weight:700; font-size:17px; }
   label.campo span.opc { font-weight:400; color:var(--cinza); }
-  input[type=text], input[type=email], input[type=tel] { font:inherit; padding:13px 14px; border:1.5px solid #c9cfc9; border-radius:10px; background:#fff; }
-  input:focus { outline:3px solid #9fd0b6; border-color:var(--verde); }
+  input[type=text], input[type=email], input[type=tel] { font:inherit; padding:13px 14px; border:1.5px solid #B9C6D4; border-radius:10px; background:#fff; color:var(--marinho); }
+  input:focus { outline:3px solid #A9C9EC; border-color:var(--azul); }
   .aceite { display:flex; gap:12px; align-items:flex-start; font-size:17px; }
-  .aceite input { width:24px; height:24px; margin-top:2px; flex:none; accent-color:var(--verde); }
-  button { font:inherit; font-weight:700; padding:15px; border:0; border-radius:12px; background:var(--verde); color:#fff; cursor:pointer; }
+  .aceite input { width:24px; height:24px; margin-top:2px; flex:none; accent-color:var(--azul); }
+  button { font:inherit; font-weight:700; padding:15px; border:0; border-radius:999px; background:var(--azul); color:#fff; cursor:pointer; }
+  button:hover { background:#1E5590; }
   button:disabled { opacity:.6; cursor:default; }
-  .erro { color:#a3352b; font-size:17px; min-height:1em; margin:0; }
+  .erro { color:#A3352B; font-size:17px; min-height:1em; margin:0; }
   .escondido { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
-  .telefone { background:#e9e4dc; border-radius:28px; padding:18px 14px 22px; max-width:380px; margin:0 auto; box-shadow:0 10px 30px rgba(0,0,0,.08); }
-  .topo { display:flex; align-items:center; gap:10px; padding:4px 6px 14px; border-bottom:1px solid #d6d0c6; margin-bottom:14px; }
-  .avatar { width:36px; height:36px; border-radius:50%; background:var(--verde); color:#fff; display:grid; place-items:center; font-weight:700; }
+  .telefone { background:#E8EEF5; border-radius:28px; padding:18px 14px 22px; max-width:380px; margin:0 auto; box-shadow:0 10px 30px rgba(28,59,90,.10); }
+  .topo { display:flex; align-items:center; gap:10px; padding:4px 6px 14px; border-bottom:1px solid var(--linha); margin-bottom:14px; }
+  .avatar { width:40px; height:40px; border-radius:50%; background:var(--azul); display:grid; place-items:center; flex:none; }
+  .avatar svg { width:28px; height:28px; }
   .topo b { font-size:16px; } .topo small { display:block; color:var(--cinza); font-size:13px; }
-  .msg { background:var(--bolha); border-radius:12px; padding:10px 12px; margin:0 40px 10px 0; font-size:16px; box-shadow:0 1px 1px rgba(0,0,0,.06); }
+  .msg { background:var(--bolha); border-radius:12px; padding:10px 12px; margin:0 40px 10px 0; font-size:16px; box-shadow:0 1px 1px rgba(28,59,90,.08); }
   .msg.eu { background:var(--bolha-eu); margin:0 0 10px 60px; }
   .msg .hora { display:block; text-align:right; font-size:12px; color:var(--cinza); }
   .botoes { display:grid; gap:6px; margin:-4px 40px 10px 0; }
-  .botoes span { background:#fff; border-radius:10px; text-align:center; padding:8px; color:#1a7fb8; font-size:15px; font-weight:600; }
+  .botoes span { background:#fff; border-radius:10px; text-align:center; padding:8px; color:var(--azul); font-size:15px; font-weight:700; }
+  .botoes span.sim { background:var(--sol); color:var(--marinho); }
   .demo { text-align:center; color:var(--cinza); font-size:14px; margin:12px 0 0; }
   footer { max-width:1040px; margin:0 auto; padding:0 20px 32px; color:var(--cinza); font-size:15px; }
 </style>
@@ -43,7 +51,7 @@
 <body>
 <main>
   <section>
-    <p class="marca">{{MARCA}}</p>
+    <p class="marca"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="58" cy="62" r="50" fill="#2563A6"></circle><path d="M34 63 L52 81 L83 46" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="98" cy="22" r="15" fill="#F2B441" stroke="#F5F8FB" stroke-width="5"></circle></svg><span>{{MARCA}}</span></p>
     <h1>O remédio na hora certa, e a família tranquila.</h1>
     <ul class="linhas">
       <li>Seu pai ou sua mãe recebe o lembrete no WhatsApp, por texto e por áudio, e responde com um toque.</li>
@@ -77,9 +85,9 @@
 
   <aside aria-label="Exemplo de conversa (demonstração)">
     <div class="telefone">
-      <div class="topo"><div class="avatar" aria-hidden="true">✓</div><div><b>{{MARCA}}</b><small>conta comercial</small></div></div>
+      <div class="topo"><div class="avatar"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M28 63 L50 85 L88 42" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="98" cy="20" r="14" fill="#F2B441"></circle></svg></div><div><b>{{MARCA}}</b><small>conta comercial</small></div></div>
       <div class="msg">Bom dia, Dona Lúcia. Está na hora do remédio: Losartana 50 mg. Me avise quando tomar.<span class="hora">08:00</span></div>
-      <div class="botoes"><span>Tomei</span><span>Lembrar em 15 min</span></div>
+      <div class="botoes"><span class="sim">Tomei</span><span>Lembrar em 15 min</span></div>
       <div class="msg eu">Tomei<span class="hora">08:04</span></div>
       <div class="msg">Anotado. Obrigado, Dona Lúcia.<span class="hora">08:04</span></div>
     </div>
